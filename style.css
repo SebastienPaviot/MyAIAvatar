@@ -33,8 +33,13 @@ body {
 }
 .tag { color: var(--muted); font-size: 13px; }
 .top-right { display: flex; align-items: center; gap: 16px; }
-.copy { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.home-copy { margin: 28px 0 0; opacity: .8; }
+.foot {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 6px 16px; border-top: 1px solid var(--line); background: var(--bg2);
+  color: var(--muted); font-size: 12px;
+}
+.foot a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.foot a:hover { color: var(--text); }
 
 .screen { flex: 1; min-height: 0; display: flex; }
 
