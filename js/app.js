@@ -9,7 +9,7 @@ import { bakeFaceAtlas, sampleColor, medianColor, rgbToHex } from './texture.js'
 import { Avatar, DEFAULT_SETTINGS } from './avatar.js';
 import { getFaceLandmarker, getPoseLandmarker, getHairSegmenter, getHandLandmarker, startCamera, stopCamera, nextTimestamp, FACE_OVAL, NON_SKIN } from './vision.js';
 import { saveAvatar, loadAvatar } from './store.js';
-import { Talker } from './speech.js';
+import { Talker, LANGS } from './speech.js';
 
 const $ = id => document.getElementById(id);
 const screens = ['home', 'capture', 'viewer'];
@@ -726,37 +726,49 @@ function loop() {
 const talker = new Talker();
 
 function initSpeech() {
-  const sel = $('say-voice'), go = $('say-go'), txt = $('say-text');
+  const lang = $('say-lang'), gender = $('say-gender'), go = $('say-go'), txt = $('say-text'), noteEl = $('say-note');
   if (!talker.canSpeak) {
     $('say-box').hidden = true;
   } else {
-    let list = [];
-    const fill = () => {
-      list = talker.voices();
-      let want = null;
-      try { want = localStorage.getItem('voice'); } catch {}
-      sel.replaceChildren(...list.map(v => {
-        const o = document.createElement('option');
-        o.value = v.voiceURI;
-        o.textContent = `${v.name} (${v.lang})${v.localService ? '' : ' · online'}`;
-        return o;
-      }));
-      if (want && list.some(v => v.voiceURI === want)) sel.value = want;
-      note();
+    lang.replaceChildren(...Object.entries(LANGS).map(([k, name]) => {
+      const o = document.createElement('option');
+      o.value = k; o.textContent = name;
+      return o;
+    }));
+    const saved = k => { try { return localStorage.getItem(k); } catch { return null; } };
+    const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    lang.value = LANGS[saved('sayLang')] ? saved('sayLang') : LANGS[nav] ? nav : 'en';
+    gender.value = saved('sayGender') === 'male' ? 'male' : 'female';
+    let choice = null;
+    const refresh = () => {
+      choice = talker.pick(lang.value, gender.value);
+      const v = choice.voice, name = { en: 'English', es: 'Spanish', fr: 'French', zh: 'Chinese' }[lang.value], g = gender.value;
+      const where = `a ${name} voice in Windows Settings › Time & language › Speech`;
+      let msg = '';
+      if (!v) msg = `No ${name} voice on this computer. Add ${where}, then reload.`;
+      else {
+        if (!choice.exact) msg = `No ${g} ${name} voice installed: using ${v.name.replace(/\s+-\s.*$/, '')} with a ${g === 'male' ? 'lower' : 'higher'} pitch. `;
+        if (!v.localService) msg += `Online voice: the text is sent to the voice provider (to stay offline, add ${where}).`;
+      }
+      msg = msg.trim();
+      noteEl.textContent = msg;
+      noteEl.hidden = !msg;
     };
-    const voice = () => list.find(v => v.voiceURI === sel.value) || null;
-    const note = () => { $('say-note').hidden = !voice() || voice().localService; };
-    fill();
-    speechSynthesis.addEventListener('voiceschanged', fill);
-    sel.onchange = () => { try { localStorage.setItem('voice', sel.value); } catch {} note(); };
+    const store = () => {
+      try { localStorage.setItem('sayLang', lang.value); localStorage.setItem('sayGender', gender.value); } catch {}
+      refresh();
+    };
+    lang.onchange = gender.onchange = store;
+    refresh();
+    speechSynthesis.addEventListener('voiceschanged', refresh);
     const idle = () => { go.textContent = 'Speak'; };
     const say = () => {
       if (talker.speaking) { talker.stop(); return; }
       const text = txt.value.trim();
       if (!text) { txt.focus(); return; }
-      if (!list.length) { toast('No voice is installed in this browser.', true); return; }
+      refresh();
       go.textContent = 'Stop';
-      talker.speak(text, voice(), { onEnd: idle });
+      talker.speak(text, choice.voice, { pitch: choice.pitch, lang: choice.lang, onEnd: idle });
     };
     go.onclick = say;
     txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); say(); } });

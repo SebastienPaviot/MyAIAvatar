@@ -26,6 +26,35 @@ const LETTER = {
 };
 const PAIR = { ou: 'u', au: 'o', oo: 'u', ch: 'sh', sh: 'sh', th: 'l', ee: 'i', ea: 'i', oi: 'w', qu: 'k' };
 const isLetter = c => /[\p{L}\p{N}]/u.test(c);
+const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
+const SYLL = [V.a, V.e, V.i, V.o, V.u, V.a, V.e];
+
+// Langues proposées, et régions préférées pour chacune.
+export const LANGS = { en: 'English', es: 'Español', fr: 'Français', zh: '中文' };
+const REGION = { en: ['en-us', 'en-gb'], es: ['es-es', 'es-mx', 'es-us'], fr: ['fr-fr', 'fr-ca'], zh: ['zh-cn', 'zh-tw', 'zh-hk'] };
+
+// Les navigateurs ne donnent pas le sexe des voix : on le déduit des prénoms connus
+// (Windows, macOS, Chrome, Edge).
+const FEMALE = new Set(`female zira hazel susan catherine heera linda eva aria jenny michelle ana sonia libby
+  natasha clara emma ava samantha karen moira tessa fiona victoria allison kate serena veena nancy jane
+  hortense julie denise eloise vivienne brigitte celeste coralie jacqueline josephine yvette amelie audrey
+  marie aurelie sylvie helena laura sabina elvira dalia paloma monica paulina marisol esperanza ximena
+  irene lucia elena huihui yaoyao xiaoxiao xiaoyi xiaohan xiaomo xiaoxuan xiaorui xiaoshuang xiaomeng
+  xiaoqiu xiaozhen xiaochen xiaoyan hanhan tracy hiumaan hiugaai hsiaochen hsiaoyu tingting sinji meijia`.split(/\s+/));
+const MALE = new Set(`male david mark george james ravi richard sean guy christopher eric roger steffan ryan
+  thomas brian andrew william liam alex daniel fred tom oliver aaron arthur gordon rishi tony davis jason
+  paul henri remy claude alain jerome yves antoine fabrice jean maurice gerard pablo raul alvaro jorge juan
+  diego gonzalo carlos tomas alonso arnau kangkang yunxi yunjian yunyang yunze yunfeng yunhao yunxia danny
+  wanlung zhiwei yunjhe limu`.split(/\s+/));
+const GOOGLE_FEMALE = /^google\s(us english|français|普通话|國語|粤語)/i;
+
+export function voiceGender(v) {
+  if (GOOGLE_FEMALE.test(v.name)) return 'female';
+  const words = plain(v.name).replace(/li-mu/g, 'limu').split(/[^a-z]+/);
+  if (words.some(w => FEMALE.has(w))) return 'female';
+  if (words.some(w => MALE.has(w))) return 'male';
+  return null;
+}
 
 function plain(c) {
   return (c || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -43,7 +72,7 @@ function visemeAt(text, i) {
 // Découpe en phrases courtes : certaines voix s'arrêtent sur les textes trop longs.
 function chunks(text) {
   const out = [];
-  for (const s of text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…;:])\s+/)) {
+  for (const s of text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…;:])\s+|(?<=[。！？；])/)) {
     let rest = s;
     while (rest.length > 220) {
       let cut = rest.lastIndexOf(' ', 220);
@@ -67,15 +96,24 @@ export class Talker {
 
   get canSpeak() { return !!this.synth; }
 
-  // Voix de l'ordinateur d'abord, puis celles de la langue du navigateur.
-  voices() {
-    if (!this.synth) return [];
-    const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
-    const score = v => (v.localService ? 0 : 2) + (v.lang.toLowerCase().startsWith(lang) ? 0 : 1);
-    return this.synth.getVoices().slice().sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name));
+  // Meilleure voix pour une langue et un sexe : voix de l'ordinateur d'abord (rien ne sort),
+  // et si le sexe voulu manque, une autre voix de la langue avec une hauteur décalée.
+  pick(lang, gender) {
+    const shift = g => g === gender ? 1 : g === null ? (gender === 'male' ? 0.82 : 1.18) : (gender === 'male' ? 0.7 : 1.4);
+    const pref = REGION[lang] || [];
+    const all = this.synth ? this.synth.getVoices() : [];
+    const cands = all.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(lang));
+    let best = null, bs = Infinity;
+    for (const v of cands) {
+      const g = voiceGender(v), r = pref.indexOf(v.lang.toLowerCase().replace('_', '-'));
+      const sc = (v.localService ? 0 : 4) + (g === gender ? 0 : g === null ? 1 : 2) + (r < 0 ? 0.5 : r * 0.1);
+      if (sc < bs) { bs = sc; best = v; }
+    }
+    const g = best ? voiceGender(best) : null;
+    return { voice: best, pitch: shift(g), exact: !!best && g === gender, lang: best?.lang || pref[0] || lang };
   }
 
-  speak(text, voice, { rate = 1, onEnd } = {}) {
+  speak(text, voice, { rate = 1, pitch = 1, lang, onEnd } = {}) {
     this.stop();
     const parts = chunks(text);
     if (!this.synth || !parts.length) { onEnd?.(); return; }
@@ -84,9 +122,11 @@ export class Talker {
     this.rate = rate;
     parts.forEach((part, n) => {
       const u = new SpeechSynthesisUtterance(part);
-      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      if (voice) u.voice = voice;
+      if (voice || lang) u.lang = voice?.lang || lang;
       u.rate = rate;
-      u.onstart = () => { if (token === this.token) this.cur = { text: part, base: 0, t0: performance.now(), end: Infinity }; };
+      u.pitch = pitch;
+      u.onstart = () => { if (token === this.token) this.cur = { text: part, base: 0, t0: performance.now(), end: Infinity, cjk: CJK.test(part) }; };
       u.onboundary = e => {
         if (token !== this.token || !this.cur || (e.name && e.name !== 'word')) return;
         const c = this.cur, i = e.charIndex;
@@ -145,9 +185,13 @@ export class Talker {
   _ttsSample(now) {
     const c = this.cur;
     if (!c) return REST;
-    const cps = 13 * this.rate;                      // caractères par seconde, environ
-    const i = Math.floor(c.base + (now - c.t0) / 1000 * cps);
+    const cps = (c.cjk ? 4.5 : 13) * this.rate;      // caractères (ou syllabes chinoises) par seconde
+    const pos = c.base + (now - c.t0) / 1000 * cps, i = Math.floor(pos);
     if (i >= c.end || i >= c.text.length) return REST; // entre deux mots : bouche au repos
+    if (CJK.test(c.text[i])) {                        // une syllabe par caractère : ouvrir puis refermer
+      const v = SYLL[c.text.charCodeAt(i) % SYLL.length], o = Math.sqrt(Math.sin(Math.PI * (pos - i)));
+      return { jaw: v.jaw * (0.25 + 0.75 * o), round: v.round, wide: v.wide };
+    }
     const v = visemeAt(c.text, i);
     const j = 0.88 + 0.12 * Math.sin(now * 0.021);
     return { jaw: v.jaw * j, round: v.round, wide: v.wide };

@@ -7,7 +7,7 @@ A 3D avatar creator that runs **entirely on your computer**, in the browser. No 
 - Scan your face with the webcam (three angles) or import photos
 - Procedural head and body with your face texture, haircut gallery, colors, build and head size
 - Idle, wave and dance animations, plus live webcam mirroring (head, expressions, arms, fingers)
-- Speech: type a text and the avatar says it with a voice installed on your computer, with lip-sync; or lip-sync to your microphone
+- Speech: pick a language (English, Spanish, French, Chinese) and a female or male voice, type a text and the avatar says it with lip-sync; or lip-sync to your microphone
 - Export to `.glb` (Blender, Unity, Godot…), `.png` screenshot and face texture
 
 ## Try it online

@@ -98,10 +98,14 @@
         <div id="say-box">
           <textarea id="say-text" rows="2" placeholder="Type what your avatar should say…"></textarea>
           <div class="say-row">
-            <select id="say-voice" aria-label="Voice"></select>
+            <select id="say-lang" aria-label="Language"></select>
+            <select id="say-gender" aria-label="Voice">
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+            </select>
             <button id="say-go" class="primary">Speak</button>
           </div>
-          <p id="say-note" class="say-note" hidden>Online voice: the text is sent to the voice provider. Pick a voice without “online” to stay fully local.</p>
+          <p id="say-note" class="say-note" hidden></p>
         </div>
         <label class="check"><input id="opt-mic" type="checkbox"> Lip-sync to my microphone</label>
       </div>

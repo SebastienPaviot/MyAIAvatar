@@ -28,9 +28,11 @@ Ouvrir `index.html` en double-clic ne marche pas : les navigateurs exigent une a
 - **Importer des photos** : une photo de face, plus une de chaque côté (environ 30°) si possible.
 - **Animation** : Idle, Wave, Dance, ou **Webcam** (l'avatar imite votre tête, vos expressions,
   vos bras, l'orientation de vos mains et vos doigts en direct ; « Recenter head » si elle reste penchée).
-- **Parole** (panneau « Speech ») : tapez un texte puis « Speak » (ou Entrée) : l'avatar le dit avec une voix
-  installée sur l'ordinateur, et ses lèvres bougent en rythme (ouverture, lèvres arrondies ou étirées, dents, langue).
-  Les voix marquées « online » envoient le texte au fournisseur de la voix : choisissez-en une autre pour rester 100 % local.
+- **Parole** (panneau « Speech ») : choisissez la langue (English, Español, Français, 中文) et Female / Male, tapez un
+  texte puis « Speak » (ou Entrée). L'appli prend la meilleure voix de l'ordinateur pour ce choix (sinon une autre voix
+  de la langue, plus grave ou plus aiguë) et les lèvres bougent en rythme (ouverture, lèvres arrondies ou étirées, dents, langue).
+  Un message prévient si la voix est en ligne (le texte part chez le fournisseur) : pour rester 100 % local, ajoutez la
+  voix dans Paramètres Windows › Heure et langue › Voix.
   « Lip-sync to my microphone » fait bouger les lèvres sur votre voix au micro (rien n'est enregistré ni envoyé).
 - **Mains articulées** : cinq doigts à trois phalanges, main détendue au repos, ouverte pour saluer.
 - **Couleurs et style** : peau, cheveux et haut sont détectés automatiquement ; tout est modifiable.
