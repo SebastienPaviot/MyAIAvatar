@@ -28,7 +28,7 @@ Ouvrir `index.html` en double-clic ne marche pas : les navigateurs exigent une a
 - **Importer des photos** : une photo de face, plus une de chaque côté (environ 30°) si possible.
 - **Animation** : Idle, Wave, Dance, ou **Webcam** (l'avatar imite votre tête, vos expressions,
   vos bras, l'orientation de vos mains et vos doigts en direct ; « Recenter head » si elle reste penchée).
-- **Parole** (panneau « Speech ») : choisissez la langue (English, Español, Français, 中文) et Female / Male, tapez un
+- **Parole** (onglet « Speech ») : choisissez la langue (English, Español, Français, 中文) et Female / Male, tapez un
   texte puis « Speak » (ou Entrée). L'appli prend la meilleure voix de l'ordinateur pour ce choix (sinon une autre voix
   de la langue, plus grave ou plus aiguë) et les lèvres bougent en rythme (ouverture, lèvres arrondies ou étirées, dents, langue).
   Un message prévient si la voix est en ligne (le texte part chez le fournisseur) : pour rester 100 % local, ajoutez la
@@ -37,11 +37,11 @@ Ouvrir `index.html` en double-clic ne marche pas : les navigateurs exigent une a
 - **Mains articulées** : cinq doigts à trois phalanges, main détendue au repos, ouverte pour saluer.
 - **Couleurs et style** : peau, cheveux et haut sont détectés automatiquement ; tout est modifiable.
 - **Coupe de cheveux** : après le scan, l'avatar reçoit la coupe repérée sur la photo (segmentation des cheveux),
-  ou une coupe courte si rien n'est repéré. On la change dans la galerie « Haircut » du panneau : None (crâne nu,
+  ou une coupe courte si rien n'est repéré. On la change dans la galerie « Haircut » de l'onglet « Design » : None (crâne nu,
   couleur de la peau), Buzz, Short, Medium, Long, Curly, Afro, Ponytail, avec ou sans frange (« Bangs »).
   La couleur détectée sur la photo est appliquée, et la coupe détectée est signalée par un point vert. Les cheveux sont des mèches 3D, et les longueurs restent tournées vers le bas quand la tête bouge.
-- **Panneau de droite** : le bouton « Hide panel / Show panel » en haut à droite de la vue 3D le ferme et le rouvre
-  (l'état est mémorisé).
+- **Panneau de droite** : quatre onglets, Animation, Speech, Design (coupe, couleurs, style) et Export.
+  Le bouton « Hide panel / Show panel » en haut à droite de la vue 3D le ferme et le rouvre (l'état et l'onglet sont mémorisés).
 - **Exporter** : modèle `.glb` (en mètres, utilisable dans Blender, Unity, Godot,
   les visionneuses 3D…, avec le copyright dans ses métadonnées), capture `.png`, texture du visage.
 

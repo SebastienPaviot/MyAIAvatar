@@ -458,8 +458,8 @@ async function buildAvatar(views) {
     frameView('face');
     busy(null);
     toast(views.length < 3
-      ? 'Avatar created. Change the haircut in the panel if you like. Tip: with all three angles, the cheek texture is more accurate.'
-      : 'Avatar created! You can change the haircut in the panel.', false, 7000);
+      ? 'Avatar created. Change the haircut in the Design tab if you like. Tip: with all three angles, the cheek texture is more accurate.'
+      : 'Avatar created! You can change the haircut in the Design tab.', false, 7000);
   } catch (e) {
     console.error(e);
     busy(null);
@@ -820,6 +820,21 @@ async function main() {
   document.querySelector('.panel').addEventListener('input', onSetting);
   buildCuts();
   initSpeech();
+  // Onglets du panneau (le dernier ouvert est retenu).
+  const setTab = name => {
+    if (!document.querySelector(`[data-page="${name}"]`)) name = 'anim';
+    document.querySelectorAll('.tabs [data-tab]').forEach(b => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('[data-page]').forEach(p => { p.hidden = p.dataset.page !== name; });
+    try { localStorage.setItem('panelTab', name); } catch {}
+  };
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
+  let tab = null;
+  try { tab = localStorage.getItem('panelTab'); } catch {}
+  setTab(tab || 'anim');
   // Panneau de droite repliable (état mémorisé).
   const setPanel = open => {
     $('viewer').classList.toggle('closed', !open);
