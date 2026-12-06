@@ -448,8 +448,9 @@ async function buildAvatar(views) {
       cols._skinRGB.map(x => x / 255), 1024);
     const hairInfo = await analyzeHair(front).catch(e => { console.warn(e); return null; });
     const settings = { ...DEFAULT_SETTINGS, skin: cols.skin, hair: hairInfo?.color || cols.hair, top: cols.top };
-    // Crâne nu au départ : la coupe se choisit ensuite dans la galerie (celle de la photo y est signalée).
+    // Coiffure par défaut : celle repérée sur la photo, sinon une coupe courte (modifiable dans la galerie).
     if (hairInfo) { settings.hairSuggest = hairInfo.style; settings.fringe = hairInfo.fringe; }
+    settings.hairStyle = hairInfo?.style && hairInfo.style !== 'none' ? hairInfo.style : 'short';
     current = { neutral: Float32Array.from(front.neutral), settings };
     applyIdentity();
     await persist();
@@ -457,8 +458,8 @@ async function buildAvatar(views) {
     frameView('face');
     busy(null);
     toast(views.length < 3
-      ? 'Avatar created. Pick a haircut in the panel. Tip: with all three angles, the cheek texture is more accurate.'
-      : 'Avatar created! Now pick a haircut in the panel.', false, 7000);
+      ? 'Avatar created. Change the haircut in the panel if you like. Tip: with all three angles, the cheek texture is more accurate.'
+      : 'Avatar created! You can change the haircut in the panel.', false, 7000);
   } catch (e) {
     console.error(e);
     busy(null);

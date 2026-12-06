@@ -36,10 +36,10 @@ Ouvrir `index.html` en double-clic ne marche pas : les navigateurs exigent une a
   « Lip-sync to my microphone » fait bouger les lèvres sur votre voix au micro (rien n'est enregistré ni envoyé).
 - **Mains articulées** : cinq doigts à trois phalanges, main détendue au repos, ouverte pour saluer.
 - **Couleurs et style** : peau, cheveux et haut sont détectés automatiquement ; tout est modifiable.
-- **Coupe de cheveux** : l'avatar est créé sans cheveux, le crâne de la couleur de la peau. On choisit ensuite
-  une coupe dans la galerie « Haircut » du panneau : None, Buzz, Short, Medium, Long, Curly, Afro, Ponytail,
-  avec ou sans frange (« Bangs »). La couleur détectée sur la photo est appliquée, et la coupe
-  détectée (segmentation des cheveux) est signalée par un point vert. Les cheveux sont des mèches 3D, et les longueurs restent tournées vers le bas quand la tête bouge.
+- **Coupe de cheveux** : après le scan, l'avatar reçoit la coupe repérée sur la photo (segmentation des cheveux),
+  ou une coupe courte si rien n'est repéré. On la change dans la galerie « Haircut » du panneau : None (crâne nu,
+  couleur de la peau), Buzz, Short, Medium, Long, Curly, Afro, Ponytail, avec ou sans frange (« Bangs »).
+  La couleur détectée sur la photo est appliquée, et la coupe détectée est signalée par un point vert. Les cheveux sont des mèches 3D, et les longueurs restent tournées vers le bas quand la tête bouge.
 - **Panneau de droite** : le bouton « Hide panel / Show panel » en haut à droite de la vue 3D le ferme et le rouvre
   (l'état est mémorisé).
 - **Exporter** : modèle `.glb` (en mètres, utilisable dans Blender, Unity, Godot,
