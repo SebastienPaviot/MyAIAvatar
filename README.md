@@ -1,0 +1,27 @@
+# My AI Avatar
+
+© 2026 Sébastien Paviot
+
+A 3D avatar creator that runs **entirely on your computer**, in the browser. No image or model is sent over the internet: face, body and hand tracking use MediaPipe (WebAssembly) and the 3D rendering uses Three.js.
+
+- Scan your face with the webcam (three angles) or import photos
+- Procedural head and body with your face texture, haircut gallery, colors, build and head size
+- Idle, wave and dance animations, plus live webcam mirroring (head, expressions, arms, fingers)
+- Export to `.glb` (Blender, Unity, Godot…), `.png` screenshot and face texture
+
+## Run
+
+The webcam only works on `http://localhost`, so the app is served by a tiny local server:
+
+```
+python serveur.py 8765
+```
+
+Then open http://localhost:8765 (on Windows, double-click `lancer.bat`). Requires Python 3 and a recent Chrome, Edge or Firefox.
+
+Full documentation (in French): [LISEZMOI.md](LISEZMOI.md).
+
+## Third-party
+
+- `vendor/three`: Three.js 0.187 (MIT license)
+- `vendor/mediapipe` and `models/`: MediaPipe Tasks Vision 1.3.0 and its models (Apache 2.0 license)

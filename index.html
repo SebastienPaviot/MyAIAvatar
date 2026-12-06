@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Sébastien Paviot">
+  <title>My AI Avatar</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true"></span>My AI Avatar</div>
+    <div class="top-right">
+      <div class="tag">3D face scan · everything runs on this computer</div>
+      <div class="copy">© 2026 Sébastien Paviot</div>
+    </div>
+  </header>
+
+  <!-- Home -->
+  <section id="home" class="screen">
+    <div class="hero">
+      <h1>Create your 3D avatar</h1>
+      <p class="lead">The webcam films your face from three angles. The 3D shape and texture are computed in this browser: no image is ever sent over the internet.</p>
+      <div class="actions">
+        <button id="btn-scan" class="primary">Scan with the webcam</button>
+        <label class="button secondary">Import photos
+          <input id="file-photos" type="file" accept="image/*" multiple hidden>
+        </label>
+        <button id="btn-resume" class="ghost" hidden>Back to my avatar</button>
+      </div>
+      <ul class="tips">
+        <li><b>Soft light</b> from the front (window, lamp), no backlight.</li>
+        <li><b>Clear face</b>: no glasses, hair off the forehead if possible.</li>
+        <li><b>Neutral expression</b>, mouth closed, during the whole scan.</li>
+        <li><b>Photos</b>: one from the front, plus one from each side (about 30°) if you have them.</li>
+      </ul>
+      <p class="copy home-copy">© 2026 Sébastien Paviot</p>
+    </div>
+  </section>
+
+  <!-- Capture -->
+  <section id="capture" class="screen" hidden>
+    <div class="cam">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="cam-msg" class="cam-msg">Starting the camera…</div>
+    </div>
+    <aside class="cap-panel">
+      <h2>Face scan</h2>
+      <ol id="steps" class="steps">
+        <li data-step="front">Look straight at the camera</li>
+        <li data-step="side1">Slowly turn your head to one side</li>
+        <li data-step="side2">Then to the other side</li>
+      </ol>
+      <div class="meter" aria-hidden="true"><div id="hold-bar"></div></div>
+      <p class="hint">The capture triggers by itself when the position is right. Hold still for half a second.</p>
+      <div class="row">
+        <button id="btn-snap">Capture now</button>
+        <button id="btn-skip" class="ghost" disabled>Skip this angle</button>
+      </div>
+      <button id="btn-cancel" class="ghost wide">Cancel</button>
+    </aside>
+  </section>
+
+  <!-- Viewer -->
+  <section id="viewer" class="screen" hidden>
+    <div id="stage" class="stage">
+      <div class="view-btns">
+        <button data-view="face">Face</button>
+        <button data-view="body" class="on">Full body</button>
+      </div>
+      <button id="btn-panel" class="panel-btn" aria-controls="panel" aria-expanded="true" title="Hide the panel"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="11.5" y="3.5" width="6" height="13" rx="2" fill="currentColor" opacity=".55"/></svg><span>Hide panel</span></button>
+      <div id="live-box" class="live-box" hidden>
+        <video id="live-video" playsinline muted></video>
+        <span id="live-status">Webcam</span>
+      </div>
+    </div>
+    <aside id="panel" class="panel">
+      <div class="group">
+        <h3>Animation</h3>
+        <div class="seg" id="modes">
+          <button data-mode="idle" class="on">Idle</button>
+          <button data-mode="wave">Wave</button>
+          <button data-mode="dance">Dance</button>
+          <button data-mode="live">Webcam</button>
+        </div>
+        <div id="live-opts" class="live-opts" hidden>
+          <label class="check"><input id="opt-mirror" type="checkbox" checked> Mirror</label>
+          <button id="btn-recenter" class="small">Recenter head</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>Haircut</h3>
+        <div id="cuts" class="cuts"></div>
+        <div class="cuts-foot">
+          <label class="check" id="fringe-row"><input type="checkbox" data-set="fringe"> Bangs</label>
+          <span id="cuts-hint" class="cuts-hint" hidden><i></i> detected in photo</span>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>Colors</h3>
+        <div class="colors">
+          <label>Skin<input type="color" data-set="skin"></label>
+          <label>Hair<input type="color" data-set="hair"></label>
+          <label>Top<input type="color" data-set="top"></label>
+          <label>Bottom<input type="color" data-set="bottom"></label>
+          <label>Shoes<input type="color" data-set="shoes"></label>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>Style</h3>
+        <label class="field">Sleeves
+          <select data-set="sleeves">
+            <option value="short">Short</option>
+            <option value="long">Long</option>
+          </select>
+        </label>
+        <label class="field">Build <output id="out-build"></output>
+          <input type="range" min="0.8" max="1.4" step="0.01" data-set="build">
+        </label>
+        <label class="field">Head size <output id="out-head"></output>
+          <input type="range" min="1" max="1.8" step="0.01" data-set="headScale">
+        </label>
+      </div>
+
+      <div class="group">
+        <h3>Export</h3>
+        <div class="col">
+          <button id="exp-glb">3D model (.glb)</button>
+          <button id="exp-png">Image (.png)</button>
+          <button id="exp-tex" class="ghost">Face texture (.png)</button>
+        </div>
+      </div>
+
+      <button id="btn-new" class="ghost wide">New scan</button>
+    </aside>
+  </section>
+
+  <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busy-msg">Loading…</p></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
