@@ -125,6 +125,13 @@ button.wide { width: 100%; }
 .colors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .colors label { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
 .colors input { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 2px; background: #12151b; cursor: pointer; }
+#say-text { width: 100%; resize: vertical; min-height: 54px; font: inherit; font-size: 14px; color: var(--text);
+  background: #12151b; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
+#say-text:focus { outline: none; border-color: var(--accent); }
+.say-row { display: flex; gap: 6px; margin: 6px 0 8px; }
+.say-row select { flex: 1; min-width: 0; font-size: 13px; }
+.say-row button { padding: 7px 14px; }
+.say-note { margin: -2px 0 8px; font-size: 11px; color: #e7b65c; }
 .cuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; --skin: #c99a7d; --hair: #3a2a20; }
 .cut { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px 5px;
   font-size: 11px; background: #12151b; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); cursor: pointer; }

@@ -10,6 +10,11 @@ const NR = 12;                                   // anneaux du crâne entre visa
 const HEAD_C = new THREE.Vector3(0, 1.0, -3.2);  // centre approximatif du crâne (cm, repère canonique)
 const BACK = new THREE.Vector3(0, 0.6, -10.2);   // pôle arrière, relatif au centre
 const NECK_PIVOT = new THREE.Vector3(0, -7.5, -3.5);
+// Bouche (indices MediaPipe) : lèvres intérieures et commissures.
+const LIP_UPPER_IN = [191, 80, 81, 82, 13, 312, 311, 310, 415];
+const LIP_LOWER_IN = [95, 88, 178, 87, 14, 317, 402, 318, 324];
+const MOUTH_CORNERS = [78, 308, 61, 291];
+const JAW_MAX = 0.3;                             // ouverture maximale de la mâchoire (rad)
 
 export const DEFAULT_SETTINGS = {
   skin: '#c99a7d', hair: '#3a2a20', top: '#3b6fd8', bottom: '#2d3a52', shoes: '#222222',
@@ -69,6 +74,8 @@ export class Avatar {
     this.shape = new Float32Array(topo.canon);
     this.liveShape = null;
     this.blinkT = 2;
+    this.mouth = { jaw: 0, round: 0, wide: 0 };
+    this.mouthTarget = { jaw: 0, round: 0, wide: 0 };
     this._shapeDirty = true;
 
     this._buildSkeleton();
@@ -140,7 +147,13 @@ export class Avatar {
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nV * 3), 3));
     geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nV * 3).fill(1), 3));
-    const faceIdx = Array.from(t.tris);
+    // Sans les triangles qui ferment la bouche entre les lèvres intérieures : l'intérieur se voit quand elle s'ouvre.
+    const lips = new Set([...LIP_UPPER_IN, ...LIP_LOWER_IN, 78, 308]);
+    const faceIdx = [];
+    for (let i = 0; i < t.tris.length; i += 3) {
+      const a = t.tris[i], b = t.tris[i + 1], c = t.tris[i + 2];
+      if (!(lips.has(a) && lips.has(b) && lips.has(c))) faceIdx.push(a, b, c);
+    }
     geo.setIndex(faceIdx.concat(loft));
     geo.addGroup(0, faceIdx.length, 0);
     geo.addGroup(faceIdx.length, loft.length, 1);
@@ -213,6 +226,110 @@ export class Avatar {
       this.headInner.add(e);
       return e;
     });
+
+    // Intérieur de la bouche : cavité sombre, dents, langue (visibles quand la bouche s'ouvre).
+    const dark = new THREE.MeshStandardMaterial({ color: 0x2a0c10, roughness: 1, side: THREE.BackSide, name: 'Mouth_Inside' });
+    const teethMat = new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 0.35, side: THREE.DoubleSide, name: 'Teeth' });
+    const tongueMat = new THREE.MeshStandardMaterial({ color: 0x9c4a52, roughness: 0.6, name: 'Tongue' });
+    this.mouthCavity = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), dark);
+    this.mouthCavity.name = 'Mouth_Inside';
+    this.jawGroup = new THREE.Group();
+    this.jawGroup.name = 'Jaw';
+    this.jawOffset = new THREE.Group();
+    this.jawGroup.add(this.jawOffset);
+    this.teethTop = new THREE.Mesh(new THREE.BufferGeometry(), teethMat);
+    this.teethTop.name = 'Teeth_Upper';
+    this.teethBottom = new THREE.Mesh(new THREE.BufferGeometry(), teethMat);
+    this.teethBottom.name = 'Teeth_Lower';
+    this.tongue = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), tongueMat);
+    this.tongue.name = 'Tongue';
+    this.jawOffset.add(this.teethBottom, this.tongue);
+    this.headInner.add(this.mouthCavity, this.teethTop, this.jawGroup);
+    this._setupMouth();
+  }
+
+  // Poids de déformation de la bouche et placement de l'intérieur, d'après le visage neutre.
+  _setupMouth() {
+    const N = this.neutral, P = i => new THREE.Vector3(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]);
+    const up = P(13), lo = P(14), cl = P(78), cr = P(308);
+    const M = up.clone().add(lo).multiplyScalar(0.5);
+    const W = Math.max(1.2, Math.abs(cr.x - cl.x) / 2);
+    const pivot = new THREE.Vector3(M.x, M.y + 2.3, M.z - 7.5);
+    const upper = new Set(LIP_UPPER_IN), lower = new Set(LIP_LOWER_IN), corner = new Set(MOUTH_CORNERS);
+    const idx = [], wj = [], wm = [];
+    for (let i = 0; i < 468; i++) {
+      const x = N[i * 3], y = N[i * 3 + 1], z = N[i * 3 + 2], ax = Math.abs(x - M.x);
+      let j;
+      if (corner.has(i)) j = 0.5;
+      else if (upper.has(i)) j = 0;
+      else if (lower.has(i)) j = 1;
+      else {
+        const h = 0.3 + 1.4 * smoothstep(W, 2.6 * W, ax);
+        j = smoothstep(M.y + h, M.y - h, y);
+      }
+      const d = ((x - M.x) / (W * 1.6)) ** 2 + ((y - M.y) / 1.5) ** 2;
+      const m = z > M.z - 3.5 ? Math.exp(-1.6 * d) : 0;
+      if (j > 1e-3 || m > 1e-3) { idx.push(i); wj.push(j); wm.push(m); }
+    }
+    this._mouthRig = { idx, wj: Float32Array.from(wj), wm: Float32Array.from(wm), M, W, pivot,
+      lever: lo.distanceTo(pivot), open0: up.y - lo.y };
+
+    const zf = M.z - 0.5;
+    this.mouthCavity.position.set(M.x, M.y - 0.9, M.z - 2.0);
+    this.mouthCavity.scale.set(W * 1.2, 2.6, 1.8);
+    const arch = (top, h) => {
+      const R = W * 1.05, L = 2 * Math.asin(0.92);
+      const g = new THREE.CylinderGeometry(R, R * 0.97, h, 24, 1, true, -L / 2, L);
+      g.translate(M.x, top - h / 2, zf - R);
+      return g;
+    };
+    this.teethTop.geometry.dispose();
+    this.teethTop.geometry = arch(M.y + 0.4, 0.85);
+    this.jawGroup.position.copy(pivot);
+    this.jawOffset.position.copy(pivot).negate();
+    this.teethBottom.geometry.dispose();
+    this.teethBottom.geometry = arch(M.y - 0.1, 0.7);
+    this.tongue.position.set(M.x, M.y - 1.15, M.z - 2.1);
+    this.tongue.scale.set(W * 0.72, 0.45, 1.6);
+  }
+
+  // Forme de bouche voulue (parole) : { jaw, round, wide } entre 0 et 1, lissée dans update().
+  setMouth(v) {
+    const g = this.mouthTarget;
+    g.jaw = v.jaw; g.round = v.round; g.wide = v.wide;
+  }
+
+  _stepMouth(dt) {
+    const m = this.mouth, g = this.mouthTarget, k = 1 - Math.exp(-dt * 22);
+    for (const key of ['jaw', 'round', 'wide']) {
+      m[key] += (g[key] - m[key]) * k;
+      if (Math.abs(m[key]) < 2e-3 && g[key] === 0) m[key] = 0;
+    }
+    const active = m.jaw + m.round + m.wide > 0;
+    const changed = active || this._mouthWas;
+    this._mouthWas = active;
+    return changed;
+  }
+
+  _applyMouth(S) {
+    const R = this._mouthRig, m = this.mouth;
+    if (!R || m.jaw + m.round + m.wide === 0) return;
+    const a = m.jaw * JAW_MAX, P = R.pivot, M = R.M;
+    const sx = m.wide * 0.12 - m.round * 0.38, pz = m.round * 0.6;
+    for (let k = 0; k < R.idx.length; k++) {
+      const i = R.idx[k] * 3, j = R.wj[k], w = R.wm[k];
+      let x = S[i], y = S[i + 1], z = S[i + 2];
+      if (w > 0) {
+        x = M.x + (x - M.x) * (1 + sx * w);
+        z += pz * w;
+      }
+      if (j > 0 && a > 0) {
+        const c = Math.cos(a * j), s = Math.sin(a * j), dy = y - P.y, dz = z - P.z;
+        y = P.y + dy * c - dz * s;
+        z = P.z + dy * s + dz * c;
+      }
+      S[i] = x; S[i + 1] = y; S[i + 2] = z;
+    }
   }
 
   _computeLoft(face) {
@@ -390,6 +507,7 @@ export class Avatar {
     this.mats.face.needsUpdate = true;
     this._computeLoft(this.shape);
     this._computeHairMask();
+    this._setupMouth();
     this._identity = (this._identity || 0) + 1;
     this._rebuildStrands();
     this._shapeDirty = true;
@@ -579,6 +697,7 @@ export class Avatar {
   }
 
   update(dt, t, live) {
+    const talk = this._stepMouth(dt);
     if (!live) {
       this._animate(t);
       // Clignement des yeux.
@@ -586,17 +705,30 @@ export class Avatar {
       let blink = 0;
       if (this.blinkT < 0.16) blink = Math.sin(Math.max(this.blinkT, 0) / 0.16 * Math.PI);
       if (this.blinkT <= 0) this.blinkT = 2.5 + Math.random() * 3.5;
-      if (blink > 0 || this._wasBlinking) {
+      if (blink > 0 || this._wasBlinking || talk) {
         this.shape.set(this.neutral);
         if (blink > 0) {
           for (const [u, l] of EYELID_PAIRS) for (let k = 0; k < 3; k++) {
             this.shape[u * 3 + k] += (this.neutral[l * 3 + k] - this.neutral[u * 3 + k]) * 0.92 * blink;
           }
         }
+        this._applyMouth(this.shape);
         this._wasBlinking = blink > 0;
         this._shapeDirty = true;
       }
+    } else if (talk && this.liveShape) {
+      this.shape.set(this.liveShape);
+      this._applyMouth(this.shape);
+      this._shapeDirty = true;
     }
+    // Dents du bas et langue suivent la mâchoire (parole, ou bouche ouverte devant la webcam).
+    const R = this._mouthRig;
+    let jaw = this.mouth.jaw * JAW_MAX;
+    if (live && this.liveShape && R) {
+      const L = this.liveShape, open = (L[13 * 3 + 1] - L[14 * 3 + 1]) - R.open0;
+      jaw = Math.max(jaw, Math.min(0.45, Math.max(0, open) / R.lever));
+    }
+    this.jawGroup.rotation.x = jaw;
     const k = 1 - Math.exp(-dt * (live ? 18 : 9));
     for (const n of this.animated) this.bones[n].quaternion.slerp(this.target[n], k);
     for (const s of ['l', 'r']) {

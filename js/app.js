@@ -9,6 +9,7 @@ import { bakeFaceAtlas, sampleColor, medianColor, rgbToHex } from './texture.js'
 import { Avatar, DEFAULT_SETTINGS } from './avatar.js';
 import { getFaceLandmarker, getPoseLandmarker, getHairSegmenter, getHandLandmarker, startCamera, stopCamera, nextTimestamp, FACE_OVAL, NON_SKIN } from './vision.js';
 import { saveAvatar, loadAvatar } from './store.js';
+import { Talker } from './speech.js';
 
 const $ = id => document.getElementById(id);
 const screens = ['home', 'capture', 'viewer'];
@@ -708,6 +709,7 @@ function loop() {
   if ($('viewer').hidden) return;
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.getElapsed();
   const isLive = live ? liveStep(t) : false;
+  avatar.setMouth(talker.sample(performance.now()));
   avatar.update(dt, t, isLive);
   if (camTween) {
     camTween.t = Math.min(1, camTween.t + dt * 1.8);
@@ -718,6 +720,59 @@ function loop() {
   }
   controls.update();
   renderer.render(scene, camera);
+}
+
+// ------------------------------------------------------------------ parole
+const talker = new Talker();
+
+function initSpeech() {
+  const sel = $('say-voice'), go = $('say-go'), txt = $('say-text');
+  if (!talker.canSpeak) {
+    $('say-box').hidden = true;
+  } else {
+    let list = [];
+    const fill = () => {
+      list = talker.voices();
+      let want = null;
+      try { want = localStorage.getItem('voice'); } catch {}
+      sel.replaceChildren(...list.map(v => {
+        const o = document.createElement('option');
+        o.value = v.voiceURI;
+        o.textContent = `${v.name} (${v.lang})${v.localService ? '' : ' · online'}`;
+        return o;
+      }));
+      if (want && list.some(v => v.voiceURI === want)) sel.value = want;
+      note();
+    };
+    const voice = () => list.find(v => v.voiceURI === sel.value) || null;
+    const note = () => { $('say-note').hidden = !voice() || voice().localService; };
+    fill();
+    speechSynthesis.addEventListener('voiceschanged', fill);
+    sel.onchange = () => { try { localStorage.setItem('voice', sel.value); } catch {} note(); };
+    const idle = () => { go.textContent = 'Speak'; };
+    const say = () => {
+      if (talker.speaking) { talker.stop(); return; }
+      const text = txt.value.trim();
+      if (!text) { txt.focus(); return; }
+      if (!list.length) { toast('No voice is installed in this browser.', true); return; }
+      go.textContent = 'Stop';
+      talker.speak(text, voice(), { onEnd: idle });
+    };
+    go.onclick = say;
+    txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); say(); } });
+  }
+  $('opt-mic').onchange = async e => {
+    if (!e.target.checked) { talker.stopMic(); return; }
+    try {
+      await talker.startMic();
+      toast('Speak: your avatar moves its lips with your voice.');
+    } catch (err) {
+      e.target.checked = false;
+      const msg = err?.name === 'NotAllowedError' ? 'Microphone access denied. Allow it in the address bar, then try again.'
+        : err?.name === 'NotFoundError' ? 'No microphone found.' : 'Microphone error: ' + (err?.message || err);
+      toast(msg, true, 8000);
+    }
+  };
 }
 
 // ------------------------------------------------------------------ démarrage
@@ -751,6 +806,7 @@ async function main() {
   document.querySelector('.view-btns').onclick = e => { const k = e.target.closest('button')?.dataset.view; if (k) frameView(k); };
   document.querySelector('.panel').addEventListener('input', onSetting);
   buildCuts();
+  initSpeech();
   // Panneau de droite repliable (état mémorisé).
   const setPanel = open => {
     $('viewer').classList.toggle('closed', !open);
@@ -772,4 +828,4 @@ async function main() {
 main();
 
 // Accès de diagnostic depuis la console du navigateur.
-window.avatarLocal = { get avatar() { return avatar; }, get live() { return live; }, get camera() { return camera; }, get controls() { return controls; } };
+window.avatarLocal = { get avatar() { return avatar; }, get live() { return live; }, get camera() { return camera; }, get controls() { return controls; }, get talker() { return talker; } };

@@ -94,6 +94,19 @@
       </div>
 
       <div class="group">
+        <h3>Speech</h3>
+        <div id="say-box">
+          <textarea id="say-text" rows="2" placeholder="Type what your avatar should say…"></textarea>
+          <div class="say-row">
+            <select id="say-voice" aria-label="Voice"></select>
+            <button id="say-go" class="primary">Speak</button>
+          </div>
+          <p id="say-note" class="say-note" hidden>Online voice: the text is sent to the voice provider. Pick a voice without “online” to stay fully local.</p>
+        </div>
+        <label class="check"><input id="opt-mic" type="checkbox"> Lip-sync to my microphone</label>
+      </div>
+
+      <div class="group">
         <h3>Haircut</h3>
         <div id="cuts" class="cuts"></div>
         <div class="cuts-foot">

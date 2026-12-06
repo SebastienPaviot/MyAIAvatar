@@ -28,6 +28,10 @@ Ouvrir `index.html` en double-clic ne marche pas : les navigateurs exigent une a
 - **Importer des photos** : une photo de face, plus une de chaque côté (environ 30°) si possible.
 - **Animation** : Idle, Wave, Dance, ou **Webcam** (l'avatar imite votre tête, vos expressions,
   vos bras, l'orientation de vos mains et vos doigts en direct ; « Recenter head » si elle reste penchée).
+- **Parole** (panneau « Speech ») : tapez un texte puis « Speak » (ou Entrée) : l'avatar le dit avec une voix
+  installée sur l'ordinateur, et ses lèvres bougent en rythme (ouverture, lèvres arrondies ou étirées, dents, langue).
+  Les voix marquées « online » envoient le texte au fournisseur de la voix : choisissez-en une autre pour rester 100 % local.
+  « Lip-sync to my microphone » fait bouger les lèvres sur votre voix au micro (rien n'est enregistré ni envoyé).
 - **Mains articulées** : cinq doigts à trois phalanges, main détendue au repos, ouverte pour saluer.
 - **Couleurs et style** : peau, cheveux et haut sont détectés automatiquement ; tout est modifiable.
 - **Coupe de cheveux** : l'avatar est créé sans cheveux, le crâne de la couleur de la peau. On choisit ensuite
@@ -65,6 +69,7 @@ le visage à environ 50 cm de la caméra.
 | `js/hands.js` | Mains articulées (paume, doigts, postures) |
 | `js/hair.js` | Cheveux : mèches générées sur le crâne, coiffures, collisions, balancement |
 | `js/vision.js` | Détection MediaPipe (visage, corps, mains, cheveux) et webcam |
+| `js/speech.js` | Parole : synthèse vocale et micro convertis en mouvements de bouche |
 | `js/store.js` | Sauvegarde locale (IndexedDB) |
 | `models/` | Modèles MediaPipe (`face_landmarker`, `pose_landmarker_lite`, `hand_landmarker`, `hair_segmenter`) et maillage canonique du visage |
 | `vendor/` | Three.js 0.187 (licence MIT) et MediaPipe Tasks Vision 1.3.0 (licence Apache 2.0) |
