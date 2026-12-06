@@ -9,9 +9,15 @@ A 3D avatar creator that runs **entirely on your computer**, in the browser. No 
 - Idle, wave and dance animations, plus live webcam mirroring (head, expressions, arms, fingers)
 - Export to `.glb` (Blender, Unity, Godot…), `.png` screenshot and face texture
 
-## Run
+## Try it online
 
-The webcam only works on `http://localhost`, so the app is served by a tiny local server:
+https://sebastienpaviot.github.io/MyAIAvatar/
+
+The page is static: everything (models included) is downloaded once, then all processing happens in your browser.
+
+## Run locally
+
+The webcam only works on `https://` or `http://localhost`, so locally the app is served by a tiny server:
 
 ```
 python serveur.py 8765

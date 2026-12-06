@@ -154,7 +154,10 @@ async function startScan() {
   }
 }
 
-const SERVER_DOWN = "The local server is stopped: run lancer.bat again, then reload the page.";
+const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const SERVER_DOWN = LOCAL
+  ? 'The local server is stopped: run lancer.bat again, then reload the page.'
+  : 'The site cannot be reached: check your internet connection, then reload the page.';
 // Les modèles de suivi sont servis par serveur.py : sans lui, la webcam ne peut pas démarrer.
 function serverDown() {
   return fetch('index.html', { method: 'HEAD', cache: 'no-store' }).then(r => !r.ok, () => true);

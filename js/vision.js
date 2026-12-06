@@ -60,7 +60,7 @@ export function nextTimestamp() {
 
 export async function startCamera(video) {
   if (!navigator.mediaDevices?.getUserMedia) {
-    throw new Error('This browser does not allow the camera here. Open the app via http://localhost (see LISEZMOI).');
+    throw new Error('This browser does not allow the camera here. Open the app over https://, or via http://localhost (see LISEZMOI).');
   }
   const stream = await navigator.mediaDevices.getUserMedia({
     video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false,

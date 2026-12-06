@@ -8,6 +8,10 @@ Aucune image ni aucun modèle n'est envoyé sur internet : tout est calculé loc
 
 ## Lancer
 
+En ligne (GitHub Pages) : https://sebastienpaviot.github.io/MyAIAvatar/ — rien à installer, les calculs restent dans le navigateur.
+
+En local :
+
 1. Double-cliquez sur `lancer.bat` (Python 3 doit être installé).
 2. Le navigateur s'ouvre sur http://localhost:8765. Utilisez Chrome ou Edge de préférence.
 3. Pour arrêter : fermez la fenêtre noire du serveur.
