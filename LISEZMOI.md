@@ -18,6 +18,9 @@ Aucune image ni aucun modèle n'est envoyé sur internet : tout est calculé loc
 ## Lancer
 
 En ligne (GitHub Pages) : https://sebastienpaviot.github.io/MyAIAvatar/ — rien à installer, les calculs restent dans le navigateur.
+La version en ligne compte les visites de façon anonyme avec [GoatCounter](https://www.goatcounter.com/) : ni cookie
+ni donnée personnelle, seulement la visite elle-même. Vos photos, images de webcam et votre avatar ne sont jamais envoyés.
+La version locale (`serveur.py`) ne compte rien.
 
 En local :
 

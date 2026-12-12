@@ -25,6 +25,8 @@ https://sebastienpaviot.github.io/MyAIAvatar/
 
 The page is static: everything (models included) is downloaded once, then all processing happens in your browser.
 
+The online version counts visits anonymously with [GoatCounter](https://www.goatcounter.com/): no cookies and no personal data, only the page view itself. Your photos, webcam images and avatar are never sent anywhere. The local version (`serveur.py`) doesn't count anything.
+
 ## Run locally
 
 The webcam only works on `https://` or `http://localhost`, so locally the app is served by a tiny server:
