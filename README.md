@@ -1,5 +1,8 @@
 # My AI Avatar
 
+[![Try it live](https://img.shields.io/badge/Try_it_live-in_your_browser-6c5ce7?style=for-the-badge)](https://sebastienpaviot.github.io/MyAIAvatar/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge)](LICENSE)
+
 © 2026 Sébastien Paviot
 
 A 3D avatar creator that runs **entirely on your computer**, in the browser. No image or model is sent over the internet: face, body and hand tracking use MediaPipe (WebAssembly) and the 3D rendering uses Three.js.
@@ -33,6 +36,10 @@ python serveur.py 8765
 Then open http://localhost:8765 (on Windows, double-click `lancer.bat`). Requires Python 3 and a recent Chrome, Edge or Firefox.
 
 Full documentation (in French): [LISEZMOI.md](LISEZMOI.md).
+
+## License
+
+My AI Avatar's own code is released under the [MIT license](LICENSE). The third-party components below keep their own licenses.
 
 ## Third-party
 

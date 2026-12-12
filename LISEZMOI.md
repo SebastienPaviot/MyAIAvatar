@@ -1,6 +1,9 @@
 # My AI Avatar
 
-© 2026 Sébastien Paviot
+[![Essayer en ligne](https://img.shields.io/badge/Essayer-dans_le_navigateur-6c5ce7?style=for-the-badge)](https://sebastienpaviot.github.io/MyAIAvatar/)
+[![Licence : MIT](https://img.shields.io/badge/licence-MIT-2ea44f?style=for-the-badge)](LICENSE)
+
+© 2026 Sébastien Paviot — code sous [licence MIT](LICENSE) ; Three.js et MediaPipe gardent leurs propres licences.
 
 Créateur d'avatar 3D qui fonctionne **entièrement sur votre ordinateur**, dans le navigateur.
 Aucune image ni aucun modèle n'est envoyé sur internet : tout est calculé localement
