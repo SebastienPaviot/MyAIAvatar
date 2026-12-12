@@ -6,6 +6,10 @@ A 3D avatar creator that runs **entirely on your computer**, in the browser. No 
 
 📖 Read the story behind the project on Medium: [I built a 3D avatar that never leaves your computer](https://medium.com/@paviot.sebastien/i-built-a-3d-avatar-that-never-leaves-your-computer-240c70aecb7e)
 
+![Demo: an avatar made from a single photo waves, dances and talks](docs/demo.gif)
+
+*The face in this demo is fictional: it was generated with Gemini, then turned into an avatar by My AI Avatar.*
+
 - Scan your face with the webcam (three angles) or import photos
 - Procedural head and body with your face texture, haircut gallery, colors, build and head size
 - Idle, wave and dance animations, plus live webcam mirroring (head, expressions, arms, fingers)
