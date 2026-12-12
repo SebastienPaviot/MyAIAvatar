@@ -6,6 +6,8 @@ Créateur d'avatar 3D qui fonctionne **entièrement sur votre ordinateur**, dans
 Aucune image ni aucun modèle n'est envoyé sur internet : tout est calculé localement
 (MediaPipe en WebAssembly pour la détection, Three.js pour la 3D). L'interface est en anglais.
 
+📖 L'histoire du projet, sur Medium (article en anglais) : [I built a 3D avatar that never leaves your computer](https://medium.com/@paviot.sebastien/i-built-a-3d-avatar-that-never-leaves-your-computer-240c70aecb7e)
+
 ## Lancer
 
 En ligne (GitHub Pages) : https://sebastienpaviot.github.io/MyAIAvatar/ — rien à installer, les calculs restent dans le navigateur.

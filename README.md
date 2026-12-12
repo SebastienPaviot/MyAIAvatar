@@ -4,6 +4,8 @@
 
 A 3D avatar creator that runs **entirely on your computer**, in the browser. No image or model is sent over the internet: face, body and hand tracking use MediaPipe (WebAssembly) and the 3D rendering uses Three.js.
 
+📖 Read the story behind the project on Medium: [I built a 3D avatar that never leaves your computer](https://medium.com/@paviot.sebastien/i-built-a-3d-avatar-that-never-leaves-your-computer-240c70aecb7e)
+
 - Scan your face with the webcam (three angles) or import photos
 - Procedural head and body with your face texture, haircut gallery, colors, build and head size
 - Idle, wave and dance animations, plus live webcam mirroring (head, expressions, arms, fingers)
