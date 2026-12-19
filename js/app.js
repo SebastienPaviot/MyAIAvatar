@@ -142,7 +142,7 @@ async function startScan() {
   try {
     const face = await getFaceLandmarker('VIDEO');
     show('capture');
-    await startCamera($('video'));
+    await startCamera($('video'), { avoidWide: true });
     cap = { face, step: 0, views: [], skipped: [], hold: 0, acc: null, accN: 0, side1Sign: 0, last: performance.now(), running: true, lastRes: null };
     setStepUI();
     busy(null);

@@ -58,13 +58,45 @@ export function nextTimestamp() {
   return t;
 }
 
-export async function startCamera(video) {
+const CAMERA_SIZE = { width: { ideal: 1280 }, height: { ideal: 720 } };
+const openCamera = choice => navigator.mediaDevices.getUserMedia({ video: { ...CAMERA_SIZE, ...choice }, audio: false });
+const openFront = () => openCamera({ facingMode: 'user' });
+
+// Les iPhone 17 et 18 Pro ont deux caméras avant, et Safari ouvre l'ultra grand-angle par défaut :
+// il faut s'approcher davantage, ce qui déforme le visage. On la reconnaît à son capteur carré.
+// Mesures et méthode : https://dev.to/ruishan_yuian_63f1d154/iphone-17-and-18-pro-getusermedia-may-give-you-the-ultra-wide-front-camera-3pl6
+const sensor = caps => [caps?.width?.max, caps?.height?.max];
+const isSquare = caps => { const [w, h] = sensor(caps); return w > 0 && w === h; };
+const isOblong = caps => { const [w, h] = sensor(caps); return w > 0 && h > 0 && w !== h; };
+
+// deviceId de la caméra avant ordinaire si celle ouverte est l'ultra grand-angle, sinon null.
+async function findStandardFront(stream) {
+  const track = stream.getVideoTracks()[0];
+  if (!isSquare(track?.getCapabilities?.())) return null;
+  const current = track.getSettings().deviceId;
+  for (const d of await navigator.mediaDevices.enumerateDevices()) {
+    if (d.kind !== 'videoinput' || !d.deviceId || d.deviceId === current) continue;
+    const caps = d.getCapabilities?.();
+    if (isOblong(caps) && caps.facingMode?.includes('user')) return d.deviceId;
+  }
+  return null;
+}
+
+// Au moindre doute ou échec, on garde la caméra par défaut : le scan doit toujours pouvoir démarrer.
+async function openStandardFront() {
+  const stream = await openFront();
+  const id = await findStandardFront(stream).catch(() => null);
+  if (!id) return stream;
+  stream.getTracks().forEach(t => t.stop()); // une seule caméra ouverte à la fois
+  return openCamera({ deviceId: { exact: id } }).catch(openFront);
+}
+
+/** @param avoidWide évite la caméra avant ultra grand-angle (scan) ; sans lui, la caméra par défaut. */
+export async function startCamera(video, { avoidWide = false } = {}) {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error('This browser does not allow the camera here. Open the app over https://, or via http://localhost (see LISEZMOI).');
   }
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false,
-  });
+  const stream = await (avoidWide ? openStandardFront() : openFront());
   video.srcObject = stream;
   video.muted = true;
   video.playsInline = true;
