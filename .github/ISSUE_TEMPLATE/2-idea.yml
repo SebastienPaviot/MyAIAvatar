@@ -1,0 +1,14 @@
+name: Suggest an idea
+description: A feature or a change you would like.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public: think twice before attaching a photo or a video of your face."
+  - type: textarea
+    id: idea
+    attributes:
+      label: "What would you like to be able to do?"
+      description: "The need matters more than the solution."
+    validations:
+      required: true

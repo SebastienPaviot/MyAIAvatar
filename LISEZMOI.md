@@ -71,6 +71,10 @@ le visage à environ 50 cm de la caméra.
 - Le corps et les mains sont stylisés (formes simples, pas d'ongles ni de plis).
 - Depuis un téléphone sur le réseau local, la caméra est bloquée par le navigateur (il faudrait du HTTPS).
 
+## Un retour, une idée ?
+
+Un problème, ou une évolution qui te ferait plaisir ? [Ouvre un ticket](https://github.com/SebastienPaviot/MyAIAvatar/issues/new/choose). Il faut un compte GitHub gratuit, et les tickets sont publics.
+
 ## Contenu
 
 | Dossier / fichier | Rôle |

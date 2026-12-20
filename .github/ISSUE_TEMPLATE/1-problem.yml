@@ -1,0 +1,21 @@
+name: Report a problem
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public: think twice before attaching a photo or a video of your face."
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened?"
+      description: "What you did, what you expected, and what you got instead."
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: "Your device and browser"
+      placeholder: "Example: Windows laptop, Chrome"
+    validations:
+      required: false

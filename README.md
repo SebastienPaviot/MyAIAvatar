@@ -39,6 +39,10 @@ Then open http://localhost:8765 (on Windows, double-click `lancer.bat`). Require
 
 Full documentation (in French): [LISEZMOI.md](LISEZMOI.md).
 
+## Feedback and ideas
+
+Something broken, or a feature you would like? [Open an issue](https://github.com/SebastienPaviot/MyAIAvatar/issues/new/choose). You need a free GitHub account, and issues are public.
+
 ## License
 
 My AI Avatar's own code is released under the [MIT license](LICENSE). The third-party components below keep their own licenses.
